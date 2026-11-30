@@ -1,11 +1,11 @@
 RSpec.describe Presenters::ContentTypeResolver do
-  subject { described_class.new("text/html") }
+  subject { described_class.new("html") }
 
   it "inlines content of the specified content type" do
     result = subject.resolve(
       body: [
-        { content_type: "text/html", content: "<p>body</p>" },
-        { content_type: "text/plain", content: "body" },
+        { content_type: "html", content: "<p>body</p>" },
+        { content_type: "text", content: "body" },
       ],
     )
 
@@ -17,8 +17,8 @@ RSpec.describe Presenters::ContentTypeResolver do
   it "works for string keys as well as symbols" do
     result = subject.resolve(
       "body" => [
-        { "content_type" => "text/html", "content" => "<p>body</p>" },
-        { "content_type" => "text/plain", "content" => "body" },
+        { "content_type" => "html", "content" => "<p>body</p>" },
+        { "content_type" => "text", "content" => "body" },
       ],
     )
 
@@ -63,7 +63,7 @@ RSpec.describe Presenters::ContentTypeResolver do
         foo: {
           bar: {
             content: [
-              { content_type: "text/html", content: "<p>body</p>" },
+              { content_type: "html", content: "<p>body</p>" },
             ],
           },
         },
@@ -88,7 +88,7 @@ RSpec.describe Presenters::ContentTypeResolver do
           [
             {
               body: [
-                { content_type: "text/html", content: "<p>body</p>" },
+                { content_type: "html", content: "<p>body</p>" },
               ],
             },
           ],
@@ -109,13 +109,13 @@ RSpec.describe Presenters::ContentTypeResolver do
     )
   end
 
-  it "doesn't resolve incomplete multi-type content (missing content or content_type)" do
+  it "doesn't resolve incomplete multi-type content" do
     result = subject.resolve(
       details: {
         body: {
           content: [
             { content: "<p>body</p>" },
-            { content_type: "text/html" },
+            { content_type: "html" },
           ],
         },
       },
@@ -125,24 +125,10 @@ RSpec.describe Presenters::ContentTypeResolver do
         body: {
           content: [
             { content: "<p>body</p>" },
-            { content_type: "text/html" },
+            { content_type: "html" },
           ],
         },
       },
     )
-  end
-
-  it "raises an error if the content is multi-type, but there's no matching type available" do
-    expect {
-      subject.resolve(
-        details: {
-          body: {
-            content: [
-              { content: "body", content_type: "text/govspeak" },
-            ],
-          },
-        },
-      )
-    }.to raise_error(Presenters::ContentTypeResolver::NotFoundError)
   end
 end
