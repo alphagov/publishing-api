@@ -14,9 +14,6 @@ module Commands
         clear_draft_item_of_different_locale_but_matching_base_path
 
         update_root_payload_with_auth_bypass_ids
-
-        render_govspeak_in_details
-
         edition = create_or_update_edition
         set_timestamps(edition)
 
@@ -47,11 +44,6 @@ module Commands
       end
 
     private
-
-      def render_govspeak_in_details
-        details = payload[:details]
-        payload[:details] = GovspeakDetailsRenderer.new(details).render if details.present?
-      end
 
       def link_diff_between(old_links, new_links)
         old_links - new_links
@@ -134,9 +126,9 @@ module Commands
       end
 
       def fetch_embedded_content(edition)
-        return [] if edition.details.nil?
+        return [] if edition[:details].nil?
 
-        EmbeddedContentFinderService.new.fetch_linked_content_ids(edition.details)
+        EmbeddedContentFinderService.new.fetch_linked_content_ids(edition[:details])
       end
 
       def create_redirect
