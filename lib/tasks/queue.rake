@@ -59,10 +59,13 @@ namespace :queue do
   # downstream that has been unpublished upstream.
   desc "Add all published and unpublished editions to the message queue with a specified routing key"
   task :requeue_all_the_ever_published_things, [:action] => :environment do |_, args|
+    scope = Edition.where(state: %w[published unpublished])
+    puts "Starting job.#{scope.count} editions to be queued."
     RequeueContentByScope.new(
-      Edition.where(state: %w[published unpublished]),
+      scope,
       action: args.action,
     ).call
+    puts "Job requeue_all_the_ever_published_things complete"
   end
 
   # This is similar to requeue_all_the_things, but it only requeues published documents
@@ -71,10 +74,13 @@ namespace :queue do
   # about content that is no longer visible to users.
   desc "Requeue all published editions with a specific routing key"
   task :requeue_all_the_published_things, [:action] => :environment do |_, args|
+    scope = Edition.live.where(state: "published")
+    puts "Starting job.#{scope.count} editions to be queued."
     RequeueContentByScope.new(
-      Edition.live.where(state: "published"),
+      scope,
       action: args.action,
     ).call
+    puts "Job requeue_all_the_published_things complete"
   end
 
   desc "Preview of the message published onto rabbit MQ"
