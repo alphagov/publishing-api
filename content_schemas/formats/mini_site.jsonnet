@@ -20,9 +20,6 @@
         ordered_featured_documents: {
           "$ref": "#/definitions/ordered_featured_documents",
         },
-        ordered_navigation_items: {
-          "$ref": "#/definitions/ordered_navigation_items",
-        },
         national_applicability: {
           "$ref": "#/definitions/national_applicability",
         },
