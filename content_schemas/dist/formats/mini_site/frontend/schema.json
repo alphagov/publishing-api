@@ -318,9 +318,6 @@
         "ordered_featured_documents": {
           "$ref": "#/definitions/ordered_featured_documents"
         },
-        "ordered_navigation_items": {
-          "$ref": "#/definitions/ordered_navigation_items"
-        },
         "social_media_links": {
           "description": "A set of links to social media profiles for the object.",
           "type": "array",
@@ -766,22 +763,6 @@
           },
           "title": {
             "type": "string"
-          }
-        }
-      }
-    },
-    "ordered_navigation_items": {
-      "description": "An ordered list of navigation items, corresponding to a `shared_navigation` link.",
-      "type": "array",
-      "items": {
-        "type": "object",
-        "required": [
-          "content_id"
-        ],
-        "additionalProperties": false,
-        "properties": {
-          "content_id": {
-            "$ref": "#/definitions/guid"
           }
         }
       }
