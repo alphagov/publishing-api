@@ -1,5 +1,7 @@
 # Decision Record: Cache Rendered Govspeak
 
+> **Status: reverted (December 2026)** This decision is no longer in effect. See [Status](#status) below.
+
 ## Context
 
 [Govspeak](https://github.com/alphagov/govspeak) is GOV.UK’s extension to markdown. In Publishing API, Govspeak is parsed and rendered to HTML at the point of presentation to Content Store, in the [DetailsPresenter](https://github.com/alphagov/publishing-api/blob/804ea33f399b1b2da75869810be480e5cc2a1e9b/app/presenters/details_presenter.rb#L16).
@@ -70,3 +72,11 @@ Whilst this would prevent a size increase of the editions table, the new table w
 ### Caching at the point of first request
 
 This would involve computing the govspeak at the point an edition is first requested after it has been published, rather than at the point of publication. Poor performance would be seen the first time a edition is requested, which could negatively impact response times.
+
+## Status
+
+Reverted in December 2026 ([PP-8040](https://gov-uk.atlassian.net/jira/browse/PP-8040)).
+
+This decision was made to support the GraphQL implementation, which does not use Content Store. We have discontinued that work, so the trade-offs recorded above (duplicated content in the `editions` table, a cached copy that goes stale whenever Govspeak changes, and slower `PutContent` requests) no longer buy us anything.
+
+Publishing API is back to the behaviour described in [ADR-004](adr-004-govspeak-and-embedded-content.md): Govspeak is rendered to HTML in the `DetailsPresenter` at the point content is presented to Content Store, and only the raw Govspeak is stored. A follow-up data migration will remove the cached `text/html` entries, tagged `rendered_by: "publishing-api"`, from existing editions. This record is kept for historical context.
