@@ -35,14 +35,6 @@
         "summary": "The Support Hub for victims and survivors of terrorism provides specialist support for anyone affected by a terrorist incident.",
         "title": "Support Hub for victims and survivors of terrorism"
       }
-    ],
-    "ordered_navigation_items": [
-      {
-        "content_id": "2e537bba-63ae-4de3-aada-b5f51b2ab6be"
-      },
-      {
-        "content_id": "2a4f8753-bb85-4456-971f-63ce232fa066"
-      }
     ]
   },
   "document_type": "mini_site_child",
@@ -160,6 +152,16 @@
         "content_id": "9930c1f9-aacc-4b0b-921e-7ded079b14aa",
         "locale": "en",
         "title": "Will try to figure out whether we can omit these properties - all that matters is the `navigation_items` property.",
+        "details": {
+          "ordered_navigation_items": [
+            {
+              "content_id": "2e537bba-63ae-4de3-aada-b5f51b2ab6be"
+            },
+            {
+              "content_id": "2a4f8753-bb85-4456-971f-63ce232fa066"
+            }
+          ]
+        },
         "links": {
           "navigation_items": [
             {
