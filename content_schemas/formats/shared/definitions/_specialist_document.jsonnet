@@ -66,6 +66,9 @@
         "$ref": "#/definitions/flood_and_coastal_erosion_risk_management_research_report",
       },
       {
+        "$ref": "#/definitions/genuine_hmrc_contact_metadata",
+      },
+      {
         "$ref": "#/definitions/hmrc_contact_metadata",
       },
       {
@@ -774,6 +777,38 @@
         pattern: "^[1-9][0-9]{3}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[0-1])$",
       },
       date_of_completion: {
+        type: "string",
+        pattern: "^[1-9][0-9]{3}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[0-1])$",
+      },
+    },
+  },
+  genuine_hmrc_contact_metadata: {
+    type: "object",
+    additionalproperties: false,
+    properties: {
+      bulk_published: {
+        type: "boolean",
+      },
+      genuine_hmrc_contact_method: {
+        type: "array",
+        items: {
+          type: "string",
+        },
+      },
+      genuine_hmrc_contact_topic: {
+        type: "array",
+        items: {
+          type: "string",
+        },
+      },
+      genuine_hmrc_contact_language: {
+        type: "string",
+      },
+      genuine_hmrc_contact_start_date: {
+        type: "string",
+        pattern: "^[1-9][0-9]{3}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[0-1])$",
+      },
+      genuine_hmrc_contact_end_date: {
         type: "string",
         pattern: "^[1-9][0-9]{3}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[0-1])$",
       },
