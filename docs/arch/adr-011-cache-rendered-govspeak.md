@@ -1,5 +1,7 @@
 # Decision Record: Cache Rendered Govspeak
 
+> **Status: reverted (December 2026)** This decision is no longer in effect. See [Status](#status) below.
+
 ## Context
 
 [Govspeak](https://github.com/alphagov/govspeak) is GOV.UK’s extension to markdown. In Publishing API, Govspeak is parsed and rendered to HTML at the point of presentation to Content Store, in the [DetailsPresenter](https://github.com/alphagov/publishing-api/blob/804ea33f399b1b2da75869810be480e5cc2a1e9b/app/presenters/details_presenter.rb#L16).
@@ -14,7 +16,7 @@ For large amounts of content, we see this process as being a bottleneck in the p
 
 A decision has been made to continue pre-computing rendered Govspeak at the point of putting draft content or publishing. However, to support GraphQL (which does not use Content Store), we will now need to cache the rendered Govspeak in Publishing API’s database.
 
-This will involve moving the `recursively_transform_govspeak` method out of the `DetailsPresenter` and into both the `PutContent` and `Publish` commands. Once the govspeak has been transformed, we will need to insert the parsed govspeak into the relevant part of the `details` hash.
+This will involve moving the `recursively_transform_govspeak` method out of the `DetailsPresenter` and into the `PutContent` command. Once the govspeak has been transformed, we will need to insert the parsed govspeak into the relevant part of the `details` hash.
 
 In addition to this, we should store some metadata (e.g. that this was rendered by Publishing API and the version of govspeak used). This will allow us to identify which data was provided by the publishing application and which was produced by Publishing API.
 
@@ -47,13 +49,15 @@ This will speed up the rendering of content when using GraphQL.
 
 The deployment of this change will need to occur in multiple steps:
 
-1. Add the `recursively_transform_govspeak` code to the `PutContent` and `Publish` commands, then store the output in the database.
+1. Add the `recursively_transform_govspeak` code to the `PutContent` command, then store the output in the database.
 1. Run a one-off task to pre-compute and store the Govspeak for all existing editions. It would be reasonable to limit this to only draft and live editions, ignoring those that are superseded.
 1. Switch the `DetailsPresenter` to use the pre-computed cached version of the content.
 
 There is a trade off between these performance enhancements and the benefit of rendering Govspeak at the point of users making a request. Without rewriting Govspeak, there is little opportunity to make any other performance improvements. This means Govspeak will still need to be re-rendered on all documents when any changes are made to how Govspeak renders elements. However we can remove the manual toil that currently exists, by having a background process that automatically re-computes cached govspeak when a new version of govspeak is released.
 
 If we find storing the rendered version of govspeak inflates the size of the `editions` table too much, we could remove the rendered version at the point of an edition being superseded.
+
+PutContent API responses may get slower, as we're now rendering govspeak synchronously where previously it happened in a queue job.
 
 ## Alternatives considered
 
@@ -68,3 +72,11 @@ Whilst this would prevent a size increase of the editions table, the new table w
 ### Caching at the point of first request
 
 This would involve computing the govspeak at the point an edition is first requested after it has been published, rather than at the point of publication. Poor performance would be seen the first time a edition is requested, which could negatively impact response times.
+
+## Status
+
+Reverted in December 2026 ([PP-8040](https://gov-uk.atlassian.net/jira/browse/PP-8040)).
+
+This decision was made to support the GraphQL implementation, which does not use Content Store. We have discontinued that work, so the trade-offs recorded above (duplicated content in the `editions` table, a cached copy that goes stale whenever Govspeak changes, and slower `PutContent` requests) no longer buy us anything.
+
+Publishing API is back to the behaviour described in [ADR-004](adr-004-govspeak-and-embedded-content.md): Govspeak is rendered to HTML in the `DetailsPresenter` at the point content is presented to Content Store, and only the raw Govspeak is stored. A follow-up data migration will remove the cached `text/html` entries, tagged `rendered_by: "publishing-api"`, from existing editions. This record is kept for historical context.
