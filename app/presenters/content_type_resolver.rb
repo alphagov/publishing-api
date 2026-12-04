@@ -1,6 +1,4 @@
 class Presenters::ContentTypeResolver
-  class NotFoundError < RuntimeError; end
-
   def initialize(content_type)
     self.content_type = content_type
   end
@@ -38,11 +36,7 @@ private
   end
 
   def extract_content(array)
-    contains_content_hashes = array.any? { |h| h[:content_type] && h[:content] }
-    result = array.detect { |h| h[:content_type] == content_type && h[:content] }
-    raise NotFoundError, "Expected to find #{content_type} in #{array.inspect}" if contains_content_hashes && result.nil?
-
-    result
+    array.detect { |h| h[:content_type] == content_type && h[:content] }
   end
 
   attr_accessor :content_type

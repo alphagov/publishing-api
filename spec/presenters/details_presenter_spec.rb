@@ -58,6 +58,56 @@ RSpec.describe Presenters::DetailsPresenter do
       end
     end
 
+    context "when we're passed govspeak without HTML" do
+      let(:edition_details) do
+        {
+          body: [
+            { content_type: "text/govspeak", content: "**hello**" },
+          ],
+        }
+      end
+
+      let(:expected_result) do
+        {
+          body: [
+            { content_type: "text/govspeak", content: "**hello**" },
+            { content_type: "text/html", content: "<p><strong>hello</strong></p>\n" },
+          ],
+        }
+      end
+
+      it { is_expected.to match(expected_result) }
+    end
+
+    context "when we're passed multiple govspeak fields" do
+      let(:edition_details) do
+        {
+          body: [
+            { content_type: "text/govspeak", content: "**hello**" },
+          ],
+          other: [
+            { content_type: "text/govspeak", content: "**goodbye**" },
+          ],
+
+        }
+      end
+
+      let(:expected_result) do
+        {
+          body: [
+            { content_type: "text/govspeak", content: "**hello**" },
+            { content_type: "text/html", content: "<p><strong>hello</strong></p>\n" },
+          ],
+          other: [
+            { content_type: "text/govspeak", content: "**goodbye**" },
+            { content_type: "text/html", content: "<p><strong>goodbye</strong></p>\n" },
+          ],
+        }
+      end
+
+      it { is_expected.to match(expected_result) }
+    end
+
     context "when we're passed an image hash" do
       let(:edition_details) do
         { image: { content_type: "image/png", content: "some content" } }
@@ -72,6 +122,99 @@ RSpec.describe Presenters::DetailsPresenter do
       let(:edition_details) { { other: %w[an array of strings] } }
       it "doesn't try to convert to govspeak" do
         expect { subject }.to_not raise_error
+      end
+    end
+
+    context "when we're passed a deeply-nested hash with govspeak" do
+      let(:edition_details) do
+        {
+          parts: [
+            {
+              body: [
+                {
+                  content_type: "text/govspeak",
+                  content: "foo",
+                },
+              ],
+            },
+          ],
+        }
+      end
+
+      let(:expected_details) do
+        {
+          parts: [
+            {
+              body: [
+                {
+                  content_type: "text/govspeak",
+                  content: "foo",
+                },
+                {
+                  content_type: "text/html",
+                  content: "<p>foo</p>\n",
+                },
+              ],
+            },
+          ],
+        }
+      end
+
+      it "converts from govspeak appropriately" do
+        expect(subject).to eq expected_details
+      end
+    end
+
+    describe "providing a locale to Govspeak" do
+      let(:edition_details) do
+        {
+          body: [
+            { content_type: "text/govspeak", content: "**hello**" },
+          ],
+        }
+      end
+
+      context "when we're passed Govspeak without a locale specified" do
+        it "passes English as the locale to Govspeak" do
+          expect(Govspeak::Document)
+            .to receive(:new)
+            .with(anything, a_hash_including(locale: "en"))
+            .and_call_original
+
+          subject
+        end
+      end
+
+      context "when we're passed Govspeak with a locale specified" do
+        it "passes the specified locale to Govspeak" do
+          expect(Govspeak::Document)
+            .to receive(:new)
+            .with(anything, a_hash_including(locale: "cy"))
+            .and_call_original
+
+          described_class.new(
+            edition_details,
+            change_history_presenter,
+            content_embed_presenter,
+            locale: "cy",
+          ).details
+        end
+
+        context "when the provided locale is nil" do
+          it "passes English as the locale to Govspeak" do
+            expect(Govspeak::Document)
+              .to receive(:new)
+              .with(anything, a_hash_including(locale: "en"))
+              .and_call_original
+
+            described_class.new(
+              edition_details,
+              change_history_presenter,
+              content_embed_presenter,
+              locale: nil,
+            ).details
+          end
+        end
       end
     end
 
