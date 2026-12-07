@@ -149,8 +149,10 @@
     "shared_navigations": [
       {
         "content_id": "9930c1f9-aacc-4b0b-921e-7ded079b14aa",
+        "document_type": "shared_navigation",
         "locale": "en",
-        "title": "Will try to figure out whether we can omit these properties - all that matters is the `navigation_items` property.",
+        "schema_name": "shared_navigation",
+        "title": "Pathways to Growth",
         "details": {
           "ordered_navigation_items": [
             {
