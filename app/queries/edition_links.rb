@@ -3,26 +3,30 @@ module Queries
     def self.from(content_id,
                   locale:,
                   with_drafts:,
-                  allowed_link_types: nil)
+                  allowed_link_types: nil,
+                  parent_content_ids: [])
       new(
         content_id:,
         mode: :from,
         locale:,
         with_drafts:,
         allowed_link_types:,
+        parent_content_ids:,
       ).call
     end
 
     def self.to(content_id,
                 locale:,
                 with_drafts:,
-                allowed_link_types: nil)
+                allowed_link_types: nil,
+                parent_content_ids: [])
       new(
         content_id:,
         mode: :to,
         locale:,
         with_drafts:,
         allowed_link_types:,
+        parent_content_ids:,
       ).call
     end
 
@@ -34,20 +38,27 @@ module Queries
 
   private
 
-    attr_reader :content_id, :mode, :locale, :with_drafts, :allowed_link_types
+    attr_reader :content_id,
+                :mode,
+                :locale,
+                :with_drafts,
+                :allowed_link_types,
+                :parent_content_ids
 
     def initialize(
       content_id:,
       mode:,
       locale:,
       with_drafts:,
-      allowed_link_types:
+      allowed_link_types:,
+      parent_content_ids: []
     )
       @content_id = content_id
       @mode = mode
       @locale = locale
       @with_drafts = with_drafts
       @allowed_link_types = allowed_link_types
+      @parent_content_ids = parent_content_ids
     end
 
     def links_results
@@ -69,7 +80,8 @@ module Queries
                   end
       condition[:"documents.locale"] = locale if locale
       condition[:link_type] = allowed_link_types if allowed_link_types
-      query.where(condition).where(draft_condition)
+      # parent_content_ids are used to reject cyclic links
+      query.where(condition).where.not(link_field => parent_content_ids).where(draft_condition)
     end
 
     def draft_condition

@@ -19,6 +19,8 @@ class DependencyResolution::LinkReference
   def child_links_by_link_type(
     content_id:,
     link_types_path:,
+    locale:,
+    with_drafts: false,
     parent_content_ids: [],
     might_have_own_links: true,
     might_be_linked_to: true
@@ -35,10 +37,39 @@ class DependencyResolution::LinkReference
       links.merge!(linked_to)
     end
 
-    links
+    edition = child_edition_links(content_id, locale, with_drafts, link_types_path, parent_content_ids)
+
+    links.merge(edition) do |_key, link_set_links, edition_links|
+      (link_set_links + edition_links).uniq { |link| link[:content_id] }
+    end
   end
 
 private
+
+  def child_edition_links(content_id, locale, with_drafts, link_types_path, parent_content_ids)
+    direct_link_types = rules.dependency_resolution.allowed_direct_link_types(link_types_path)
+    reverse_link_types = rules.dependency_resolution.allowed_reverse_link_types(link_types_path)
+
+    to_links = Queries::EditionLinks.to(
+      content_id,
+      locale:,
+      with_drafts:,
+      allowed_link_types: direct_link_types,
+      parent_content_ids:,
+    )
+
+    from_links = Queries::EditionLinks.from(
+      content_id,
+      locale:,
+      with_drafts:,
+      allowed_link_types: rules.reverse_to_direct_link_types(reverse_link_types),
+      parent_content_ids:,
+    )
+
+    rules.reverse_link_types_hash(from_links).merge(to_links) do |_key, link1, link2|
+      link1 + link2
+    end
+  end
 
   def child_own_links(content_id, link_types_path = [], parent_content_ids = [])
     allowed_link_types = rules.dependency_resolution
