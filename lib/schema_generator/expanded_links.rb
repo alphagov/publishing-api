@@ -47,6 +47,11 @@ module SchemaGenerator
       # `Role` content items that are ministerial roles will automatically
       # have a `ministers` link type from the main `ministers` index page.
       "ministers" => "frontend_links",
+
+      # Content items that are listed in the `navigation_items` link of a shared
+      # navigation will automatically have a `shared_navigations` link type with
+      # that navigation. The shared navigation has no base_path.
+      "shared_navigations" => "frontend_links",
     }.freeze
 
     def initialize(format)

@@ -173,6 +173,7 @@
           "$ref": "#/definitions/frontend_links_with_base_path"
         },
         "shared_navigations": {
+          "description": "Link type automatically added by Publishing API",
           "$ref": "#/definitions/frontend_links"
         },
         "taxonomy_topic_email_override": {
@@ -260,9 +261,6 @@
           "$ref": "#/definitions/guid_list"
         },
         "related_policies": {
-          "$ref": "#/definitions/guid_list"
-        },
-        "shared_navigations": {
           "$ref": "#/definitions/guid_list"
         },
         "taxonomy_topic_email_override": {

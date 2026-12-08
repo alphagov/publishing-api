@@ -194,6 +194,7 @@
           "$ref": "#/definitions/frontend_links_with_base_path"
         },
         "shared_navigations": {
+          "description": "Link type automatically added by Publishing API",
           "$ref": "#/definitions/frontend_links"
         },
         "taxons": {
@@ -281,9 +282,6 @@
         },
         "roles": {
           "description": "Government roles that are associated with this document, typically the role part of a role association",
-          "$ref": "#/definitions/guid_list"
-        },
-        "shared_navigations": {
           "$ref": "#/definitions/guid_list"
         },
         "taxons": {

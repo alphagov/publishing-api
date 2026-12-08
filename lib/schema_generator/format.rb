@@ -308,7 +308,6 @@ module SchemaGenerator
         role_appointments
         roles
         secondary_role_person
-        shared_navigations
         world_locations
         worldwide_organisation
         popular_links
