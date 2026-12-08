@@ -55,6 +55,7 @@ module_function
     %i[worldwide_organisation sponsoring_organisations],
     %i[worldwide_organisation world_locations world_location_news],
     %i[world_locations world_location_news],
+    %i[shared_navigations navigation_items],
   ].freeze
 
   REVERSE_LINKS = {
