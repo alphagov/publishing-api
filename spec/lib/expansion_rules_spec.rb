@@ -54,6 +54,7 @@ RSpec.describe ExpansionRules do
     let(:role_fields) { default_fields + [%i[details body], %i[details role_payment_type]] }
     let(:role_appointment_fields) { default_fields + [%i[details started_on], %i[details ended_on], %i[details current], %i[details person_appointment_order]] }
     let(:service_manual_topic_fields) { default_fields + %i[description] }
+    let(:shared_navigation_fields) { %i[content_id title locale] + [%i[details ordered_navigation_items]] }
     let(:step_by_step_fields) { default_fields + [%i[details step_by_step_nav title], %i[details step_by_step_nav steps]] }
     let(:step_by_step_auth_bypass_fields) { step_by_step_fields + %i[auth_bypass_ids] }
     let(:travel_advice_fields) { default_fields + [%i[details country], %i[details change_description]] }
@@ -78,6 +79,8 @@ RSpec.describe ExpansionRules do
     specify { expect(rules.expansion_fields(:person, link_type: :person)).to eq(person_fields) }
     specify { expect(rules.expansion_fields(:role_appointment)).to eq(role_appointment_fields) }
     specify { expect(rules.expansion_fields(:service_manual_topic)).to eq(service_manual_topic_fields) }
+    specify { expect(rules.expansion_fields(:shared_navigation)).to eq(shared_navigation_fields) }
+    specify { expect(rules.expansion_fields(:mini_site_child, link_type: :navigation_items)).to eq(default_fields) }
     specify { expect(rules.expansion_fields(:topical_event)).to eq(default_fields) }
 
     specify { expect(rules.expansion_fields(:person, link_type: :current_prime_minister)).to eq(person_with_image_fields) }
