@@ -1,7 +1,7 @@
 GEM
   remote: https://rubygems.org/
   specs:
-    action_text-trix (2.1.19)
+    action_text-trix (2.1.20)
       railties
     actioncable (8.1.4.1)
       actionpack (= 8.1.4.1)
@@ -141,7 +141,7 @@ GEM
     crack (1.0.1)
       bigdecimal
       rexml
-    crass (1.0.8)
+    crass (1.0.9)
     csv (3.3.7)
     dalli (5.4.0)
       logger
@@ -189,16 +189,16 @@ GEM
       plek (>= 1.9.0)
       rack (>= 2.2.0)
       rest-client (~> 2.0)
-    gds-sso (23.1.1)
+    gds-sso (24.0.0)
       oauth2 (~> 2.0)
-      omniauth (~> 2.1)
-      omniauth-oauth2 (~> 1.8)
+      omniauth (~> 2.1, >= 2.4.1)
+      omniauth-oauth2 (~> 1.8, >= 1.10.0)
       plek (>= 5)
       rack
-      rails (>= 7)
+      rails (>= 8.1)
       warden (~> 1.2)
       warden-oauth2 (~> 0.0.1)
-    globalid (1.4.0)
+    globalid (1.5.0)
       activesupport (>= 6.1)
     google-apis-bigquery_v2 (0.109.0)
       google-apis-core (>= 0.15.0, < 2.a)
@@ -326,7 +326,7 @@ GEM
       bigdecimal (>= 3.1, < 5)
     jsonnet (0.6.0)
       mini_portile2 (>= 2.2.0)
-    jwt (3.3.0)
+    jwt (3.4.0)
       base64
     kramdown (2.5.2)
       rexml (>= 3.4.4)
@@ -402,12 +402,12 @@ GEM
       version_gem (~> 1.1, >= 1.1.17)
     oj (3.17.8)
       bigdecimal (>= 3.0)
-    omniauth (2.3.1)
+    omniauth (2.4.2)
       hashie (>= 3.5.2)
       logger
       rack (>= 2.2.8)
       rack-protection (>= 2.2.0)
-    omniauth-oauth2 (1.10.0)
+    omniauth-oauth2 (1.10.1)
       oauth2 (>= 2.0.2, < 3)
       omniauth (~> 2.3, >= 2.3.1)
     openssl (4.0.2)
@@ -655,7 +655,7 @@ GEM
       rack (>= 0.4)
     rack-mini-profiler (5.0.0)
       rack (>= 1.2.0)
-    rack-protection (4.2.1)
+    rack-protection (4.2.2)
       base64 (>= 0.1.0)
       logger (>= 1.6.0)
       rack (>= 3.0.0, < 4)
