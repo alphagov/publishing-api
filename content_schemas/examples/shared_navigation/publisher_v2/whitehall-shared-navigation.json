@@ -1,0 +1,25 @@
+{
+  "locale": "en",
+  "schema_name": "shared_navigation",
+  "document_type": "shared_navigation",
+  "title": "Pathways to Growth",
+  "details": {
+    "ordered_navigation_items": [
+      {
+        "content_id": "2e537bba-63ae-4de3-aada-b5f51b2ab6be"
+      },
+      {
+        "content_id": "2a4f8753-bb85-4456-971f-63ce232fa066"
+      }
+    ]
+  },
+  "links": {
+    "navigation_items": [
+      "af7756de-f872-4e08-b20b-a48495baf6d6",
+      "2e537bba-63ae-4de3-aada-b5f51b2ab6be",
+      "2a4f8753-bb85-4456-971f-63ce232fa066"
+    ]
+  },
+  "publishing_app": "whitehall",
+  "phase": "live"
+}
