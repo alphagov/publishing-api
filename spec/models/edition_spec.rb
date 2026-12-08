@@ -127,6 +127,15 @@ RSpec.describe Edition do
       end
     end
 
+    context "when the edition is a shared navigation" do
+      subject { build(:edition, document_type: "shared_navigation", base_path: nil) }
+
+      it "does not require a rendering_app" do
+        subject.rendering_app = nil
+        expect(subject).to be_valid
+      end
+    end
+
     context "base_path" do
       subject { build(:edition, base_path:) }
 
