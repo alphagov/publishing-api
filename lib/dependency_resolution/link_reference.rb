@@ -9,7 +9,13 @@ class DependencyResolution::LinkReference
   def root_links_by_link_type(content_id:, locale:, with_drafts: false)
     direct = linked_to(content_id)
     reverse = own_links(content_id, rules.reverse_links)
-    edition = edition_links(content_id, locale, with_drafts)
+    edition = edition_links(
+      content_id,
+      locale,
+      with_drafts,
+      direct_link_types: nil,
+      reverse_link_types: rules.reverse_links,
+    )
 
     reverse.merge(direct).merge(edition) do |_key, link1, link2|
       link1 + link2
@@ -90,24 +96,28 @@ private
     )
   end
 
-  def edition_links(content_id, locale, with_drafts)
+  def edition_links(
+    content_id,
+    locale,
+    with_drafts,
+    direct_link_types:,
+    reverse_link_types:
+  )
     to_links = Queries::EditionLinks.to(
       content_id,
       locale:,
       with_drafts:,
-      allowed_link_types: nil,
+      allowed_link_types: direct_link_types,
     )
 
     from_links = Queries::EditionLinks.from(
       content_id,
       locale:,
       with_drafts:,
-      allowed_link_types: rules.reverse_to_direct_link_types(rules.reverse_links),
+      allowed_link_types: rules.reverse_to_direct_link_types(reverse_link_types),
     )
 
-    from_links = rules.reverse_link_types_hash(from_links)
-
-    from_links.merge(to_links)
+    rules.reverse_link_types_hash(from_links).merge(to_links)
   end
 
   def rules

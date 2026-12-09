@@ -8,7 +8,13 @@ class LinkExpansion::LinkReference
   def root_links_by_link_type(content_id:, locale:, with_drafts: false)
     direct = own_links(content_id)
     reverse = linked_to(content_id, rules.reverse_links)
-    edition = edition_links(content_id, locale, with_drafts)
+    edition = edition_links(
+      content_id,
+      locale,
+      with_drafts,
+      direct_link_types: nil,
+      reverse_link_types: rules.reverse_links,
+    )
 
     reverse.merge(direct).merge(edition)
   end
@@ -87,23 +93,28 @@ private
     rules.reverse_link_types_hash(links)
   end
 
-  def edition_links(content_id, locale, with_drafts)
+  def edition_links(
+    content_id,
+    locale,
+    with_drafts,
+    direct_link_types:,
+    reverse_link_types:
+  )
     from_links = Queries::EditionLinks.from(
       content_id,
       locale:,
       with_drafts:,
-      allowed_link_types: nil,
+      allowed_link_types: direct_link_types,
     )
 
     to_links = Queries::EditionLinks.to(
       content_id,
       locale:,
       with_drafts:,
-      allowed_link_types: rules.reverse_to_direct_link_types(rules.reverse_links),
+      allowed_link_types: rules.reverse_to_direct_link_types(reverse_link_types),
     )
 
-    to_links = rules.reverse_link_types_hash(to_links)
-    to_links.merge(from_links)
+    rules.reverse_link_types_hash(to_links).merge(from_links)
   end
 
   def rules
