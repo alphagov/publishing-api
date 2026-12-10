@@ -11,6 +11,7 @@
   - [Available translations](#available-translations)
   - [Direct links](#direct-links)
   - [Reverse links](#reverse-links)
+    - [Reverse links with member expansion](#reverse-links-with-member-expansion)
   - [Recursive links](#recursive-links)
     - [Recursive link paths](#recursive-link-paths)
 - [Link presentation](#link-presentation)
@@ -174,6 +175,46 @@ For item `A` which has a link to `B` which is a reverse `link_type` of parent. `
 A quirk of reverse links is that they are presented with their corresponding link. For example when presenting a collection of links with a type of `children`, each one of those links will have a link of type `parent` which links to the original content.
 
 These links may be [recursive](#recursive-links) dependant on their `link_type`, they are defined in [`LinkExpansion::Rules`][link-expansion-rules].
+
+#### Reverse links with member expansion
+
+By default a reverse link only mirrors the content being expanded, as described above. Some reverse link types are
+instead configured, in `REVERSE_LINKS_WITH_MEMBER_EXPANSION` in [`ExpansionRules`](lib/expansion_rules.rb), to expand
+**every member** of the reciprocal direct link type from the linked content. This is opt-in: only the reverse link types
+listed there behave this way. At the moment the only one is `shared_navigations`, the reverse of `navigation_items`.
+
+For example, a `shared_navigation` `N` links to each page in the navigation with a `navigation_items` edition link. This
+is the direct link, and it is the only one that is stored:
+
+```mermaid
+flowchart LR
+    N["N (shared_navigation)"]
+    N -->|navigation_items| A["A (page)"]
+    N -->|navigation_items| B["B (page)"]
+    N -->|navigation_items| C["C (page)"]
+```
+
+When page `B` is expanded, the reverse of each link to it is presented. `B` gets a `shared_navigations` link to `N`.
+With the default reverse link behaviour, `N` would only link back to `B`. With member expansion, `N` is presented with
+**all** of its `navigation_items`, so a rendering app can build the whole navigation from `B` alone:
+
+```mermaid
+flowchart LR
+    B["B (the page being expanded)"]
+    B -->|shared_navigations| N["N (shared_navigation)"]
+    N -->|navigation_items| A["A (page)"]
+    N -->|navigation_items| B2["B (page)"]
+    N -->|navigation_items| C["C (page)"]
+```
+
+The members are the navigation's edition links of that type, in link order, for the navigation's locale and respecting
+draft/live state. Like any other link, a member is left out if it should not be linked (for example if it has been
+withdrawn). Each member is presented with the usual fields for the link type and an empty `links`, so it is not expanded
+further.
+
+Because every page in the navigation now embeds its siblings, a change to one page is only reflected in the others once
+they are presented again. Dependency resolution does not currently follow edition links below the first level, so editing
+one page does not automatically re-present its siblings.
 
 ### Recursive links
 
