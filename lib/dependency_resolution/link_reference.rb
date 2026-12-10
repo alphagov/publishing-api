@@ -15,6 +15,7 @@ class DependencyResolution::LinkReference
       with_drafts,
       direct_link_types: nil,
       reverse_link_types: rules.reverse_links,
+      parent_content_ids: [],
     )
 
     reverse.merge(direct).merge(edition) do |_key, link1, link2|
@@ -25,6 +26,8 @@ class DependencyResolution::LinkReference
   def child_links_by_link_type(
     content_id:,
     link_types_path:,
+    locale:,
+    with_drafts: false,
     parent_content_ids: [],
     might_have_own_links: true,
     might_be_linked_to: true
@@ -41,7 +44,19 @@ class DependencyResolution::LinkReference
       links.merge!(linked_to)
     end
 
-    links
+    edition_links = edition_links(
+      content_id,
+      locale,
+      with_drafts,
+      direct_link_types: rules.dependency_resolution.allowed_direct_link_types(link_types_path),
+      reverse_link_types: rules.dependency_resolution.allowed_reverse_link_types(link_types_path),
+      parent_content_ids:,
+    )
+
+    edition_links.merge(links) do |_key, edition_links, link_set_links|
+      # Combine links, keeping the first occurrence of each content_id
+      (edition_links + link_set_links).uniq { |link| link[:content_id] }
+    end
   end
 
 private
@@ -101,13 +116,15 @@ private
     locale,
     with_drafts,
     direct_link_types:,
-    reverse_link_types:
+    reverse_link_types:,
+    parent_content_ids:
   )
     to_links = Queries::EditionLinks.to(
       content_id,
       locale:,
       with_drafts:,
       allowed_link_types: direct_link_types,
+      parent_content_ids:,
     )
 
     from_links = Queries::EditionLinks.from(
@@ -115,6 +132,7 @@ private
       locale:,
       with_drafts:,
       allowed_link_types: rules.reverse_to_direct_link_types(reverse_link_types),
+      parent_content_ids:,
     )
 
     # A reverse link type (from_links) can share a key with a direct one (to_links). Both are dependents, so keep both.
