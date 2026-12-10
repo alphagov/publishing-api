@@ -15,9 +15,6 @@ private
   attr_reader :link_graph, :with_drafts, :parent_node
 
   def links_by_link_type
-    # We don't support nested edition links
-    return [] if parent_is_edition?
-
     if root?
       link_reference.root_links_by_link_type(
         content_id: link_graph.root_content_id,
@@ -39,10 +36,6 @@ private
 
   def root?
     parent_node.nil?
-  end
-
-  def parent_is_edition?
-    parent_node ? parent_node.edition_id.present? : false
   end
 
   def link_reference
