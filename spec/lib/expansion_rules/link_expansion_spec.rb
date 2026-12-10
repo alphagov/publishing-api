@@ -19,6 +19,11 @@ RSpec.describe ExpansionRules::LinkExpansion do
       it { is_expected.to be true }
     end
 
+    context "when the path is a shared navigation's items" do
+      let(:link_types_path) { %i[shared_navigations navigation_items] }
+      it { is_expected.to be true }
+    end
+
     context "when the path doesn't match a MultiLevelLinks entry at all" do
       let(:link_types_path) { %i[made_up_link_type] }
       it { is_expected.to be false }

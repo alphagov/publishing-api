@@ -162,6 +162,51 @@ RSpec.describe "Edition Links" do
     end
   end
 
+  context "with navigation_items edition links from a shared_navigation" do
+    let(:navigation_content_id) { SecureRandom.uuid }
+    let(:landing_page_content_id) { SecureRandom.uuid }
+    let(:child_page_content_id) { SecureRandom.uuid }
+    let(:ordered_navigation_items) { [{ content_id: child_page_content_id }] }
+
+    before do
+      create_edition(landing_page_content_id, "/landing-page")
+      create_edition(child_page_content_id, "/landing-page/child-page")
+
+      create_edition(
+        navigation_content_id,
+        nil,
+        document_type: "shared_navigation",
+        schema_name: "shared_navigation",
+        rendering_app: nil,
+        details: { ordered_navigation_items: },
+        links_hash: { navigation_items: [landing_page_content_id, child_page_content_id] },
+      )
+    end
+
+    context "when a page in the navigation is the source" do
+      let(:source_content_id) { child_page_content_id }
+
+      it "has the navigation as a shared_navigations link, with its ordered_navigation_items" do
+        expect(expanded_links[:shared_navigations]).to match([
+          a_hash_including(
+            content_id: navigation_content_id,
+            details: { ordered_navigation_items: },
+          ),
+        ])
+      end
+    end
+
+    context "when the page that owns the navigation is the source" do
+      let(:source_content_id) { landing_page_content_id }
+
+      it "has the navigation as a shared_navigations link" do
+        expect(expanded_links[:shared_navigations]).to match([
+          a_hash_including(content_id: navigation_content_id),
+        ])
+      end
+    end
+  end
+
   context "with an edition link that is of a recursive link type" do
     let(:child_content_id) { SecureRandom.uuid }
     let(:parent_content_id) { SecureRandom.uuid }

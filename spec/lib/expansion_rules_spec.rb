@@ -54,6 +54,7 @@ RSpec.describe ExpansionRules do
     let(:role_fields) { default_fields + [%i[details body], %i[details role_payment_type]] }
     let(:role_appointment_fields) { default_fields + [%i[details started_on], %i[details ended_on], %i[details current], %i[details person_appointment_order]] }
     let(:service_manual_topic_fields) { default_fields + %i[description] }
+    let(:shared_navigation_fields) { default_fields + [%i[details ordered_navigation_items]] }
     let(:step_by_step_fields) { default_fields + [%i[details step_by_step_nav title], %i[details step_by_step_nav steps]] }
     let(:step_by_step_auth_bypass_fields) { step_by_step_fields + %i[auth_bypass_ids] }
     let(:travel_advice_fields) { default_fields + [%i[details country], %i[details change_description]] }
@@ -110,6 +111,8 @@ RSpec.describe ExpansionRules do
     specify { expect(rules.expansion_fields(:special_representative_role)).to eq(role_fields) }
     specify { expect(rules.expansion_fields(:traffic_commissioner_role)).to eq(role_fields) }
     specify { expect(rules.expansion_fields(:worldwide_office_staff_role)).to eq(role_fields) }
+
+    specify { expect(rules.expansion_fields(:shared_navigation)).to eq(shared_navigation_fields) }
 
     specify { expect(rules.expansion_fields(:step_by_step_nav, link_type: :part_of_step_navs)).to eq(step_by_step_auth_bypass_fields) }
     specify { expect(rules.expansion_fields(:step_by_step_nav, link_type: :part_of_step_navs, draft: false)).to eq(step_by_step_fields) }

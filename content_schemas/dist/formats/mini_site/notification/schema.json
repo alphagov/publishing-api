@@ -165,6 +165,7 @@
           "$ref": "#/definitions/frontend_links_with_base_path"
         },
         "shared_navigations": {
+          "description": "Link type automatically added by Publishing API",
           "$ref": "#/definitions/frontend_links"
         },
         "taxons": {
@@ -238,9 +239,6 @@
           "maxItems": 1
         },
         "related_policies": {
-          "$ref": "#/definitions/guid_list"
-        },
-        "shared_navigations": {
           "$ref": "#/definitions/guid_list"
         },
         "taxons": {
