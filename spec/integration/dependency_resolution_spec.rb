@@ -237,6 +237,21 @@ RSpec.describe "Dependency Resolution" do
     end
   end
 
+  context "when an edition has a reverse edition link and a direct edition link of the same link type" do
+    let(:person) { SecureRandom.uuid }
+    let(:linking_edition) { SecureRandom.uuid }
+
+    before do
+      # `person` reverses to `role_appointments`, which is also a link type in its own right
+      create_edition(content_id, "/role-appointment", links_hash: { person: [person] })
+      create_edition(linking_edition, "/linking-edition", links_hash: { role_appointments: [content_id] })
+    end
+
+    it "has a dependency on both items" do
+      expect(dependency_resolution).to match_array([person, linking_edition])
+    end
+  end
+
   context "when an edition links to an item that links to the content_id with a recursive link type" do
     let(:link_content_id) { SecureRandom.uuid }
     let(:edition_content_id) { SecureRandom.uuid }

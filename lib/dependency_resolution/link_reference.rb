@@ -117,7 +117,10 @@ private
       allowed_link_types: rules.reverse_to_direct_link_types(reverse_link_types),
     )
 
-    rules.reverse_link_types_hash(from_links).merge(to_links)
+    # A reverse link type (from_links) can share a key with a direct one (to_links). Both are dependents, so keep both.
+    rules.reverse_link_types_hash(from_links).merge(to_links) do |_key, from, to|
+      from + to
+    end
   end
 
   def rules
