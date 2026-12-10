@@ -167,6 +167,7 @@ RSpec.describe "Edition Links" do
     let(:landing_page_content_id) { SecureRandom.uuid }
     let(:child_page_content_id) { SecureRandom.uuid }
     let(:ordered_navigation_items) { [{ content_id: child_page_content_id }] }
+    let(:navigation_items) { [landing_page_content_id, child_page_content_id] }
 
     before do
       create_edition(landing_page_content_id, "/landing-page")
@@ -179,7 +180,7 @@ RSpec.describe "Edition Links" do
         schema_name: "shared_navigation",
         rendering_app: nil,
         details: { ordered_navigation_items: },
-        links_hash: { navigation_items: [landing_page_content_id, child_page_content_id] },
+        links_hash: { navigation_items: },
       )
     end
 
@@ -193,6 +194,57 @@ RSpec.describe "Edition Links" do
             details: { ordered_navigation_items: },
           ),
         ])
+      end
+
+      it "expands every page in the navigation under the shared_navigations link, in link order" do
+        expect(expanded_links.dig(:shared_navigations, 0, :links, :navigation_items)).to match([
+          a_hash_including(content_id: landing_page_content_id, base_path: "/landing-page", links: {}),
+          a_hash_including(content_id: child_page_content_id, base_path: "/landing-page/child-page", links: {}),
+        ])
+      end
+
+      context "and the navigation has a draft that adds a page" do
+        let(:new_page_content_id) { SecureRandom.uuid }
+
+        before do
+          create_edition(new_page_content_id, "/landing-page/new-page")
+          create_edition(
+            navigation_content_id,
+            nil,
+            factory: :draft_edition,
+            version: 2,
+            document_type: "shared_navigation",
+            schema_name: "shared_navigation",
+            rendering_app: nil,
+            links_hash: { navigation_items: navigation_items + [new_page_content_id] },
+          )
+        end
+
+        it "doesn't include the new page when not including drafts" do
+          expect(expanded_links.dig(:shared_navigations, 0, :links, :navigation_items).map { _1[:content_id] })
+            .to eq([landing_page_content_id, child_page_content_id])
+        end
+
+        context "and drafts are included" do
+          let(:with_drafts) { true }
+
+          it "includes the new page" do
+            expect(expanded_links.dig(:shared_navigations, 0, :links, :navigation_items).map { _1[:content_id] })
+              .to eq([landing_page_content_id, child_page_content_id, new_page_content_id])
+          end
+        end
+      end
+
+      context "and a page in the navigation has been withdrawn" do
+        let(:withdrawn_page_content_id) { SecureRandom.uuid }
+        let(:navigation_items) { [landing_page_content_id, withdrawn_page_content_id, child_page_content_id] }
+
+        before { create_edition(withdrawn_page_content_id, "/landing-page/gone", factory: :withdrawn_unpublished_edition) }
+
+        it "leaves that page out of the expanded navigation" do
+          expect(expanded_links.dig(:shared_navigations, 0, :links, :navigation_items).map { _1[:content_id] })
+            .to eq([landing_page_content_id, child_page_content_id])
+        end
       end
     end
 
