@@ -105,7 +105,9 @@ In cases when there are edition links and link set links which have the same `li
 
 Edition links should be the default approach to link creation, because link set links have the disadvantage of applying to all editions and locales of a document. Whereas edition links allow links to be set against draft editions, meaning they won't become live until the edition is published. Edition links are also locale specific, so different locales of the same Content ID can have different links.
 
-However, edition links have a substantial limitation, which is that [recursive link expansion](#recursive-links) is not applied to them. If a document needs to access data from documents more than one link away, then link set links must be used.
+[Recursive link expansion](#recursive-links) is applied to edition links as well as link set links. The links of an edition link's target are followed using the target's edition links (in the same locale, and respecting draft/live state) and its link set links. Edition links take precedence over link set links of the same `link_type`.
+
+One known limitation: whether a link has links of its own is pre-computed from link set links only, so if a link was reached via a link set link, its own edition links are not followed.
 
 Below is an abridged example of the edition above, sent to Publishing API by a publishing application with edition links in the payload.
 
@@ -122,15 +124,13 @@ Below is an abridged example of the edition above, sent to Publishing API by a p
 }
 ```
 
-There was an attempt to allow recursive expansion of edition links, but we weren't able to complete it. See <https://github.com/alphagov/publishing-api/pull/2605>.
-
 ### `patch-link-set` - Link set links
 
 Link set links pre-date edition links. These links are added via the [`patch-link-set`](api.md#patch-v2linkscontent_id) endpoint. They are associated with a `content_id` rather than an `edition_id`, which therefore means they are associated with all editions and all locales of a Content ID.
 
 This is important because it means when a patch links request is made, **they will immediately apply to live editions** of a document, even if the document has a draft edition.
 
-Theoretically there isn't a need for link set links to exist as edition links can serve all of the same use cases. However, edition links are missing the crucial feature of recursive expansion, so we cannot retire link set links.
+Theoretically there isn't a need for link set links to exist as edition links can serve all of the same use cases - though removal would be a complicated task, as [summarised in the (closed) RFC-195](https://github.com/alphagov/govuk-rfcs/pull/195#issuecomment-5996910866).
 
 Below is an abridged example of a patch links request for the document above, sent to Publishing API by a publishing application.
 
