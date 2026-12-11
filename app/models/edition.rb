@@ -146,11 +146,7 @@ class Edition < ApplicationRecord
   end
 
   def supersede
-    update!(
-      state: "superseded",
-      content_store: nil,
-      details: GovspeakDetailsRenderer.new(details).remove_content_rendered_by_publishing_api,
-    )
+    update!(state: "superseded", content_store: nil)
   end
 
   def unpublish(type:, explanation: nil, alternative_path: nil, redirects: nil, unpublished_at: nil)

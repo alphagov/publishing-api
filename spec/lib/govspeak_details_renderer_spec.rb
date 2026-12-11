@@ -1,5 +1,4 @@
 RSpec.describe GovspeakDetailsRenderer do
-  version_number_pattern = /\A(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*).*\Z/
   let(:locale) { "en" }
 
   subject do
@@ -49,17 +48,16 @@ RSpec.describe GovspeakDetailsRenderer do
       }
     end
 
-    it "should render the HTML as text/html and include rendered_by: publishing-api and the govspeak version" do
-      expect(subject[:body]).to contain_exactly(
-        hash_including(content_type: "text/govspeak"),
-        hash_including(
-          content_type: "text/html",
-          content: a_string_starting_with("<p>"),
-          rendered_by: "publishing-api",
-          govspeak_version: a_string_matching(version_number_pattern),
-        ),
-      )
+    let(:expected_result) do
+      {
+        body: [
+          { content_type: "text/govspeak", content: "**hello**" },
+          { content_type: "text/html", content: "<p><strong>hello</strong></p>\n" },
+        ],
+      }
     end
+
+    it { is_expected.to match(expected_result) }
   end
 
   context "when we're passed multiple govspeak fields" do
@@ -79,21 +77,11 @@ RSpec.describe GovspeakDetailsRenderer do
       {
         body: [
           { content_type: "text/govspeak", content: "**hello**" },
-          {
-            content_type: "text/html",
-            content: "<p><strong>hello</strong></p>\n",
-            rendered_by: "publishing-api",
-            govspeak_version: a_string_matching(version_number_pattern),
-          },
+          { content_type: "text/html", content: "<p><strong>hello</strong></p>\n" },
         ],
         other: [
           { content_type: "text/govspeak", content: "**goodbye**" },
-          {
-            content_type: "text/html",
-            content: "<p><strong>goodbye</strong></p>\n",
-            rendered_by: "publishing-api",
-            govspeak_version: a_string_matching(version_number_pattern),
-          },
+          { content_type: "text/html", content: "<p><strong>goodbye</strong></p>\n" },
         ],
       }
     end
@@ -146,8 +134,6 @@ RSpec.describe GovspeakDetailsRenderer do
               {
                 content_type: "text/html",
                 content: "<p>foo</p>\n",
-                rendered_by: "publishing-api",
-                govspeak_version: a_string_matching(version_number_pattern),
               },
             ],
           },
@@ -156,7 +142,7 @@ RSpec.describe GovspeakDetailsRenderer do
     end
 
     it "converts from govspeak appropriately" do
-      expect(subject).to match expected_details
+      expect(subject).to eq expected_details
     end
   end
 
@@ -203,72 +189,6 @@ RSpec.describe GovspeakDetailsRenderer do
 
           subject
         end
-      end
-    end
-  end
-
-  describe "removing content rendered by publishing-api" do
-    it "removes content rendered by publishing-api" do
-      details = {
-        body: [
-          { content_type: "text/govspeak", content: "blah" },
-          { content_type: "text/html", content: "blah", rendered_by: "publishing-api" },
-        ],
-      }
-      result = described_class.new(details).remove_content_rendered_by_publishing_api
-      expect(result[:body]).to match_array([{ content_type: "text/govspeak", content: "blah" }])
-    end
-
-    it "removes nested content rendered by publishing-api" do
-      details = {
-        parts: [
-          {
-            body: [
-              { content_type: "text/govspeak", content: "blah" },
-              { content_type: "text/html", content: "blah", rendered_by: "publishing-api" },
-            ],
-          },
-        ],
-      }
-      result = described_class.new(details).remove_content_rendered_by_publishing_api
-      expect(result.dig(:parts, 0, :body)).to match_array([{ content_type: "text/govspeak", content: "blah" }])
-    end
-
-    context "when rendered_by is something other than publishing-api" do
-      let(:details) do
-        {
-          body: [
-            { content_type: "text/govspeak", content: "blah" },
-            { content_type: "text/html", content: "blah", rendered_by: "something else!" },
-          ],
-        }
-      end
-
-      it "retains rendered content" do
-        result = described_class.new(details).remove_content_rendered_by_publishing_api
-        expect(result[:body]).to match_array([
-          { content_type: "text/govspeak", content: "blah" },
-          { content_type: "text/html", content: "blah", rendered_by: "something else!" },
-        ])
-      end
-    end
-
-    context "when rendered_by is not present in alternate formats" do
-      let(:details) do
-        {
-          body: [
-            { content_type: "text/govspeak", content: "blah" },
-            { content_type: "text/html", content: "blah" },
-          ],
-        }
-      end
-
-      it "retains content in all formats" do
-        result = described_class.new(details).remove_content_rendered_by_publishing_api
-        expect(result[:body]).to match_array([
-          { content_type: "text/govspeak", content: "blah" },
-          { content_type: "text/html", content: "blah" },
-        ])
       end
     end
   end
