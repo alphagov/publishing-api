@@ -37,6 +37,19 @@ RSpec.describe Queries::EditionLinks do
         end
       end
     end
+
+    context "when a link target is one of the parent_content_ids" do
+      let(:edition) { create(:live_edition, document: create(:document, content_id:)) }
+      let(:cyclic_content_id) { SecureRandom.uuid }
+      let!(:cyclic_link) { create(:link, link_type: "parent", edition:, target_content_id: cyclic_content_id) }
+      let!(:other_link) { create(:link, link_type: "parent", edition:) }
+
+      it "rejects that link, like Queries::Links does for link set links" do
+        result = described_class.from(content_id, locale: "en", with_drafts: false, parent_content_ids: [cyclic_content_id])
+
+        expect(result[:parent].map { _1[:content_id] }).to eq [other_link.target_content_id]
+      end
+    end
   end
 
   describe ".to" do
@@ -111,6 +124,18 @@ RSpec.describe Queries::EditionLinks do
             first_link.edition.content_id,
           ]
         end
+      end
+    end
+
+    context "when the linking edition is one of the parent_content_ids" do
+      let(:cyclic_edition) { create(:live_edition) }
+      let!(:cyclic_link) { create(:link, link_type: "parent", edition: cyclic_edition, target_content_id: content_id) }
+      let!(:other_link) { create(:link, link_type: "parent", edition: create(:live_edition), target_content_id: content_id) }
+
+      it "rejects that link, like Queries::Links does for link set links" do
+        result = described_class.to(content_id, locale: "en", with_drafts: false, parent_content_ids: [cyclic_edition.content_id])
+
+        expect(result[:parent].map { _1[:content_id] }).to eq [other_link.edition.content_id]
       end
     end
   end

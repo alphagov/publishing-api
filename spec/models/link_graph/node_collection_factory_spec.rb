@@ -25,6 +25,31 @@ RSpec.describe LinkGraph::NodeCollectionFactory do
       it { is_expected.to be_empty }
     end
 
+    context "with a parent node" do
+      subject { described_class.new(link_graph, parent_node).collection }
+
+      let(:parent_node) do
+        LinkGraph::Node.new(
+          content_id: SecureRandom.uuid,
+          locale: nil,
+          edition_id: nil,
+          link_type: :parent,
+          parent: nil,
+          link_graph:,
+        )
+      end
+      let(:link_graph) do
+        double(:link_graph, link_reference:, root_content_id: SecureRandom.uuid, root_locale: :fr, with_drafts: true)
+      end
+      let(:links) { {} }
+
+      it "looks up the child links in the root locale, respecting the draft state" do
+        subject
+        expect(link_reference).to have_received(:child_links_by_link_type)
+          .with(hash_including(content_id: parent_node.content_id, locale: :fr, with_drafts: true))
+      end
+    end
+
     context "has links" do
       let(:link_hashes) do
         [

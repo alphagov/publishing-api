@@ -8,7 +8,14 @@ class LinkExpansion::LinkReference
   def root_links_by_link_type(content_id:, locale:, with_drafts: false)
     direct = own_links(content_id)
     reverse = linked_to(content_id, rules.reverse_links)
-    edition = edition_links(content_id, locale, with_drafts)
+    edition = edition_links(
+      content_id,
+      locale,
+      with_drafts,
+      direct_link_types: nil,
+      reverse_link_types: rules.reverse_links,
+      parent_content_ids: [],
+    )
 
     reverse.merge(direct).merge(edition)
   end
@@ -16,6 +23,8 @@ class LinkExpansion::LinkReference
   def child_links_by_link_type(
     content_id:,
     link_types_path:,
+    locale:,
+    with_drafts: false,
     parent_content_ids: [],
     might_have_own_links: true,
     might_be_linked_to: true
@@ -32,7 +41,17 @@ class LinkExpansion::LinkReference
       links.merge!(linked_to)
     end
 
-    links
+    edition = edition_links(
+      content_id,
+      locale,
+      with_drafts,
+      direct_link_types: rules.link_expansion.allowed_direct_link_types(link_types_path),
+      reverse_link_types: rules.link_expansion.allowed_reverse_link_types(link_types_path),
+      parent_content_ids:,
+    )
+
+    # Edition links take precedence over link set links of the same link type
+    links.merge(edition)
   end
 
 private
@@ -87,23 +106,31 @@ private
     rules.reverse_link_types_hash(links)
   end
 
-  def edition_links(content_id, locale, with_drafts)
+  def edition_links(
+    content_id,
+    locale,
+    with_drafts,
+    direct_link_types:,
+    reverse_link_types:,
+    parent_content_ids:
+  )
     from_links = Queries::EditionLinks.from(
       content_id,
       locale:,
       with_drafts:,
-      allowed_link_types: nil,
+      allowed_link_types: direct_link_types,
+      parent_content_ids:,
     )
 
     to_links = Queries::EditionLinks.to(
       content_id,
       locale:,
       with_drafts:,
-      allowed_link_types: rules.reverse_to_direct_link_types(rules.reverse_links),
+      allowed_link_types: rules.reverse_to_direct_link_types(reverse_link_types),
+      parent_content_ids:,
     )
 
-    to_links = rules.reverse_link_types_hash(to_links)
-    to_links.merge(from_links)
+    rules.reverse_link_types_hash(to_links).merge(from_links)
   end
 
   def rules
