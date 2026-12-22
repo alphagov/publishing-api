@@ -237,6 +237,21 @@ RSpec.describe "Dependency Resolution" do
     end
   end
 
+  context "when an edition has a reverse edition link and a direct edition link of the same link type" do
+    let(:person) { SecureRandom.uuid }
+    let(:linking_edition) { SecureRandom.uuid }
+
+    before do
+      # `person` reverses to `role_appointments`, which is also a link type in its own right
+      create_edition(content_id, "/role-appointment", links_hash: { person: [person] })
+      create_edition(linking_edition, "/linking-edition", links_hash: { role_appointments: [content_id] })
+    end
+
+    it "has a dependency on both items" do
+      expect(dependency_resolution).to match_array([person, linking_edition])
+    end
+  end
+
   context "when an edition links to an item that links to the content_id with a recursive link type" do
     let(:link_content_id) { SecureRandom.uuid }
     let(:edition_content_id) { SecureRandom.uuid }
@@ -251,7 +266,7 @@ RSpec.describe "Dependency Resolution" do
       )
     end
 
-    it "only has a dependency of the link as recusive edition links aren't supported" do
+    it "only has a dependency of the link, as its has_own_links / is_linked_to flags say there is nothing to follow" do
       expect(dependency_resolution).to match_array([link_content_id])
     end
   end
@@ -280,6 +295,89 @@ RSpec.describe "Dependency Resolution" do
 
     it "has a dependency to all items" do
       expect(dependency_resolution).to match_array([role_appointment, person, role])
+    end
+  end
+
+  context "there are nested edition links" do
+    let(:a) { SecureRandom.uuid }
+    let(:b) { SecureRandom.uuid }
+    let(:c) { SecureRandom.uuid }
+
+    context "the links are a valid multi-level path" do
+      before do
+        create_edition(a, "/a", links_hash: { ordered_related_items: [b] })
+        create_edition(b, "/b", links_hash: { mainstream_browse_pages: [c] })
+        create_edition(c, "/c", links_hash: { parent: [content_id] })
+        create_edition(content_id, "/content")
+      end
+
+      it "has a dependency on all items" do
+        expect(dependency_resolution).to match_array([a, b, c])
+      end
+    end
+
+    context "but the links are an invalid multi-level path" do
+      before do
+        create_edition(a, "/a", links_hash: { mainstream_browse_pages: [b] })
+        create_edition(b, "/b", links_hash: { ordered_related_items: [c] })
+        create_edition(c, "/c", links_hash: { parent: [content_id] })
+        create_edition(content_id, "/content")
+      end
+
+      it "has a dependency on just parent" do
+        expect(dependency_resolution).to match_array([c])
+      end
+    end
+
+    context "the edition links are followed by link set links" do
+      before do
+        create_link_set(a, links_hash: { ordered_related_items: [b] })
+        create_link_set(b, links_hash: { mainstream_browse_pages: [c] })
+        create_edition(c, "/c", links_hash: { parent: [content_id] })
+        create_edition(content_id, "/content")
+      end
+
+      it "has a dependency on all items" do
+        expect(dependency_resolution).to match_array([a, b, c])
+      end
+    end
+
+    context "the link type is recursive" do
+      before do
+        create_edition(a, "/a", links_hash: { parent_taxons: [content_id] })
+        create_edition(b, "/b", links_hash: { parent_taxons: [a] })
+        create_edition(content_id, "/content")
+      end
+
+      it "has a dependency on both items" do
+        expect(dependency_resolution).to match_array([a, b])
+      end
+    end
+
+    context "the links form a cycle" do
+      before do
+        create_edition(a, "/a", links_hash: { parent_taxons: [content_id, b] })
+        create_edition(b, "/b", links_hash: { parent_taxons: [a] })
+        create_edition(content_id, "/content")
+      end
+
+      it "has a dependency on both items, and doesn't recurse forever" do
+        expect(dependency_resolution).to match_array([a, b])
+      end
+    end
+
+    context "the links are recursive reverse links" do
+      before do
+        # parent_taxons reverses to child_taxons
+        create_edition(content_id, "/content", links_hash: { parent_taxons: [a] })
+        create_edition(a, "/a", links_hash: { parent_taxons: [b] })
+        create_edition(b, "/b", links_hash: { parent_taxons: [c] })
+        create_edition(c, "/c")
+      end
+
+      it "has a dependency on all items" do
+        expect(dependency_resolution).to match_array([a, b, c])
+      end
     end
   end
 end
