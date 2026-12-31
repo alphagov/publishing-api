@@ -279,8 +279,10 @@ RSpec.describe "Edition Links" do
 
     include_examples "has link", link_type: :parent, base_path: "/parent"
 
-    it "should not find links within an edition link" do
-      expect(expanded_links[:parent][0][:links]).to be_empty
+    it "expands the link set links of the edition link target" do
+      expect(expanded_links[:parent][0][:links][:parent]).to match_array([
+        a_hash_including(base_path: "/grandparent"),
+      ])
     end
   end
 
@@ -365,6 +367,103 @@ RSpec.describe "Edition Links" do
 
       it "has neither link as the edition link still takes precedence" do
         expect(expanded_links).to_not include(:children)
+      end
+    end
+  end
+
+  context "with nested edition links" do
+    let(:with_drafts) { false }
+    let(:ids) { Array.new(4) { SecureRandom.uuid } }
+    let(:a) { ids[0] }
+    let(:b) { ids[1] }
+    let(:c) { ids[2] }
+    let(:d) { ids[3] }
+    let(:source_content_id) { a }
+
+    context "when the link type is recursive" do
+      before do
+        create_edition(a, "/a", links_hash: { parent: [b] })
+        create_edition(b, "/b", links_hash: { parent: [c] })
+        create_edition(c, "/c", links_hash: { parent: [d] })
+        create_edition(d, "/d")
+      end
+
+      it "expands every level of the edition links" do
+        expect(expanded_links[:parent]).to match_array([a_hash_including(base_path: "/b")])
+        expect(expanded_links.dig(:parent, 0, :links, :parent)).to match_array([a_hash_including(base_path: "/c")])
+        expect(expanded_links.dig(:parent, 0, :links, :parent, 0, :links, :parent)).to match_array([a_hash_including(base_path: "/d")])
+      end
+
+      context "and an intermediate edition has a newer draft" do
+        before do
+          create_edition(b, "/b", factory: :draft_edition, links_hash: { parent: [d] }, version: 2)
+        end
+
+        it "follows the live edition's links when not including drafts" do
+          expect(expanded_links.dig(:parent, 0, :links, :parent)).to match_array([a_hash_including(base_path: "/c")])
+        end
+
+        context "and drafts are included" do
+          let(:with_drafts) { true }
+
+          it "follows the draft edition's links" do
+            expect(expanded_links.dig(:parent, 0, :links, :parent)).to match_array([a_hash_including(base_path: "/d")])
+          end
+        end
+      end
+    end
+
+    context "when the links form a cycle" do
+      before do
+        create_edition(a, "/a", links_hash: { parent_taxons: [b] })
+        create_edition(b, "/b", links_hash: { parent_taxons: [a] })
+      end
+
+      it "stops expanding" do
+        expect(expanded_links.dig(:parent_taxons, 0, :links, :parent_taxons, 0, :links)).to be_empty
+      end
+    end
+
+    context "when the links follow a valid multi-level path" do
+      before do
+        create_edition(a, "/a", links_hash: { ordered_related_items: [b] })
+        create_edition(b, "/b", links_hash: { mainstream_browse_pages: [c] })
+        create_edition(c, "/c", links_hash: { parent: [d] })
+        create_edition(d, "/d")
+      end
+
+      it "expands the whole path" do
+        expect(expanded_links.dig(:ordered_related_items, 0, :links, :mainstream_browse_pages, 0, :links, :parent)).to match_array([
+          a_hash_including(base_path: "/d"),
+        ])
+      end
+    end
+
+    context "when the links do not follow a valid multi-level path" do
+      before do
+        create_edition(a, "/a", links_hash: { mainstream_browse_pages: [b] })
+        create_edition(b, "/b", links_hash: { ordered_related_items: [c] })
+        create_edition(c, "/c")
+      end
+
+      it "doesn't expand beyond the first level" do
+        expect(expanded_links[:mainstream_browse_pages]).to match_array([a_hash_including(base_path: "/b")])
+        expect(expanded_links.dig(:mainstream_browse_pages, 0, :links)).to be_empty
+      end
+    end
+
+    context "when the nested links are reverse edition links" do
+      let(:source_content_id) { a }
+
+      before do
+        create_edition(a, "/a")
+        create_edition(b, "/b", links_hash: { parent_taxons: [a] })
+        create_edition(c, "/c", links_hash: { parent_taxons: [b] })
+      end
+
+      it "expands the reverse links recursively" do
+        expect(expanded_links[:child_taxons]).to match_array([a_hash_including(base_path: "/b")])
+        expect(expanded_links.dig(:child_taxons, 0, :links, :child_taxons)).to match_array([a_hash_including(base_path: "/c")])
       end
     end
   end
